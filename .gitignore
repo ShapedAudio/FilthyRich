@@ -1,0 +1,16 @@
+# External dependencies
+JUCE/
+
+# Build artifacts
+build/
+cmake-build-*/
+*.vst3
+*.component
+*.dSYM/
+
+# IDE & OS
+.idea/
+.vscode/
+.DS_Store
+*.swp
+*.swo
