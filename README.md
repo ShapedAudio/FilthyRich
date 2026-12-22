@@ -8,7 +8,7 @@ This project is about building real intuition, session after session. For me as 
 
 **More control, more understanding of your sound. Better Productions.**
 
-**[Visit the FilthyRich page](https://filthyrich.shapedaudio.com/)** &middot; **[Download latest release (macOS & Windows)](https://github.com/ShapedAudio/FilthyRich/releases/latest)**
+**[Visit the FilthyRich page](https://shapedaudio.com/FilthyRich/)** &middot; **[Download latest release (macOS & Windows)](https://github.com/ShapedAudio/FilthyRich/releases/latest)**
 
 ![FilthyRich in FL Studio — Wave Mode](docs/assets/wave-mode.png)
 
