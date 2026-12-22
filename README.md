@@ -8,7 +8,7 @@ This project is about building real intuition, session after session. For me as 
 
 **More control, more understanding of your sound. Better Productions.**
 
-**[Visit the FilthyRich page](https://joeymondeel.github.io/FilthyRich/)** &middot; **[Download latest macOS build (Actions)](https://github.com/joeymondeel/FilthyRich/actions)**
+**[Visit the FilthyRich page](https://joeymondeel.github.io/FilthyRich/)** &middot; **[Download latest release (macOS)](https://github.com/joeymondeel/FilthyRich/releases/latest)**
 
 ![FilthyRich in FL Studio — Wave Mode](docs/assets/wave-mode.png)
 
@@ -34,7 +34,7 @@ This project is about building real intuition, session after session. For me as 
 
 ## Install (macOS)
 
-1. Download **`FilthyRich-macOS`** from the latest green workflow run under **[GitHub Actions → Artifacts](https://github.com/joeymondeel/FilthyRich/actions)** (or build it yourself below).
+1. Download **`FilthyRich-macOS.zip`** from the **[latest GitHub Release](https://github.com/joeymondeel/FilthyRich/releases/latest)** (or build it yourself below).
 2. Unzip and copy the plugin bundles into:
    - **VST3:** `~/Library/Audio/Plug-Ins/VST3/FilthyRich.vst3`
    - **AU:** `~/Library/Audio/Plug-Ins/Components/FilthyRich.component`
