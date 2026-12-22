@@ -56,8 +56,7 @@
         built so you can actually <em>see</em> how distortion reshapes your waveform from the inside out.
       </p>
       <div class="cta-row">
-        <a class="btn primary" href="https://github.com/joeymondeel/FilthyRich/releases/latest" target="_blank"
-          rel="noopener">Download for macOS</a>
+        <a class="btn primary" href="#install">Download Free</a>
         <a class="btn secondary" href="https://github.com/joeymondeel/FilthyRich" target="_blank" rel="noopener">View
           Source on GitHub</a>
       </div>
@@ -153,20 +152,26 @@
 
       <div class="install-grid">
         <div class="bay-card">
-          <span class="bay-tag">DOWNLOAD FOR MACOS</span>
-          <p>Grab the latest pre-built release containing both <strong>FilthyRich.vst3</strong> and <strong>FilthyRich.component</strong> (AU), unzip, and drop them into your plugin folders:</p>
-          <p><a class="btn primary" href="https://github.com/joeymondeel/FilthyRich/releases/latest" target="_blank" rel="noopener">Download FilthyRich-macOS.zip</a></p>
-          <p class="note">First time opening an unsigned macOS plugin? Run <code>xattr -cr ~/Library/Audio/Plug-Ins/VST3/FilthyRich.vst3</code> or allow it in <strong>System Settings &rarr; Privacy &amp; Security</strong>.</p>
-        </div>
-
-        <div class="bay-card">
-          <span class="bay-tag">PLUGIN PATHS</span>
-          <p>Move the unzipped bundles here, then rescan plugins in your DAW:</p>
+          <span class="bay-tag">MACOS &middot; VST3 &amp; AU</span>
+          <p>Download <strong>FilthyRich-macOS.zip</strong>, unzip it, and move the bundles to:</p>
           <ul class="spec-list">
             <li><span>VST3</span><span>~/Library/Audio/Plug-Ins/VST3/</span></li>
             <li><span>AU</span><span>~/Library/Audio/Plug-Ins/Components/</span></li>
           </ul>
-          <p class="note">Tested with variable buffer sizes for FL Studio, plus automated DSP unit tests covering NaN safety, DC blocking, RMS gain matching, and state recall.</p>
+          <p class="note" style="margin-bottom: 10px;"><strong>macOS says it can&rsquo;t be opened?</strong><br />
+            Because this free build isn&rsquo;t Apple-signed yet, open <strong>Terminal</strong>, paste this line once, and rescan in your DAW:</p>
+          <pre><code>xattr -cr ~/Library/Audio/Plug-Ins/VST3/FilthyRich.vst3 ~/Library/Audio/Plug-Ins/Components/FilthyRich.component</code></pre>
+          <p style="margin-top: 16px; margin-bottom: 0;"><a class="btn primary" href="https://github.com/joeymondeel/FilthyRich/releases/latest" target="_blank" rel="noopener">Download for macOS</a></p>
+        </div>
+
+        <div class="bay-card">
+          <span class="bay-tag">WINDOWS &middot; VST3</span>
+          <p>Download <strong>FilthyRich-Windows.zip</strong>, unzip it, and move <strong>FilthyRich.vst3</strong> to:</p>
+          <ul class="spec-list">
+            <li><span>VST3</span><span>C:\Program Files\Common Files\VST3\</span></li>
+          </ul>
+          <p class="note">Then open your DAW and rescan plugins. Built automatically via GitHub Actions and checked by our DSP unit test suite (stability, DC blocking, gain matching, and FL Studio variable buffer sizes).</p>
+          <p style="margin-top: 16px; margin-bottom: 0;"><a class="btn secondary" href="https://github.com/joeymondeel/FilthyRich/releases/latest" target="_blank" rel="noopener">Download for Windows</a></p>
         </div>
       </div>
     </section>

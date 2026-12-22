@@ -9,6 +9,12 @@ option(FILTHYRICH_COPY_AFTER_BUILD "Copy built plugin bundles to ~/Library/Audio
 
 add_subdirectory(JUCE)
 
+if(APPLE)
+    set(FILTHYRICH_FORMATS VST3 AU)
+else()
+    set(FILTHYRICH_FORMATS VST3)
+endif()
+
 juce_add_plugin(FilthyRich
     COMPANY_NAME "Joey Mondeel"
     BUNDLE_ID "com.joeymondeel.FilthyRich"
@@ -20,7 +26,7 @@ juce_add_plugin(FilthyRich
     COPY_PLUGIN_AFTER_BUILD ${FILTHYRICH_COPY_AFTER_BUILD}
     PLUGIN_MANUFACTURER_CODE Joey
     PLUGIN_CODE fIrI
-    FORMATS VST3 AU
+    FORMATS ${FILTHYRICH_FORMATS}
     PRODUCT_NAME "FilthyRich"
 )
 

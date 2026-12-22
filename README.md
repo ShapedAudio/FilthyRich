@@ -8,7 +8,7 @@ This project is about building real intuition, session after session. For me as 
 
 **More control, more understanding of your sound. Better Productions.**
 
-**[Visit the FilthyRich page](https://joeymondeel.github.io/FilthyRich/)** &middot; **[Download latest release (macOS)](https://github.com/joeymondeel/FilthyRich/releases/latest)**
+**[Visit the FilthyRich page](https://joeymondeel.github.io/FilthyRich/)** &middot; **[Download latest release (macOS & Windows)](https://github.com/joeymondeel/FilthyRich/releases/latest)**
 
 ![FilthyRich in FL Studio — Wave Mode](docs/assets/wave-mode.png)
 
@@ -32,18 +32,31 @@ This project is about building real intuition, session after session. For me as 
 
 ---
 
-## Install (macOS)
+## Install
 
-1. Download **`FilthyRich-macOS.zip`** from the **[latest GitHub Release](https://github.com/joeymondeel/FilthyRich/releases/latest)** (or build it yourself below).
-2. Unzip and copy the plugin bundles into:
+Download the latest release from **[GitHub Releases](https://github.com/joeymondeel/FilthyRich/releases/latest)**:
+
+### macOS (`VST3` & `AU`)
+1. Download and unzip **`FilthyRich-macOS.zip`**.
+2. Move the plugin bundles into:
    - **VST3:** `~/Library/Audio/Plug-Ins/VST3/FilthyRich.vst3`
    - **AU:** `~/Library/Audio/Plug-Ins/Components/FilthyRich.component`
 3. Rescan plugins in your DAW.
 
-> **macOS Gatekeeper:** Because this build is not yet signed & notarized with an Apple Developer ID, macOS may block it the first time. Either approve it in **System Settings → Privacy & Security**, or remove the quarantine flag in Terminal:
-> ```bash
-> xattr -cr ~/Library/Audio/Plug-Ins/VST3/FilthyRich.vst3
-> ```
+> **Why macOS may show a warning on first launch:**  
+> This free build isn't signed with a paid Apple Developer account yet, so macOS automatically flags downloaded files as "unverified". To allow it safely:
+> 1. Open **Terminal** (⌘ + Space, type `Terminal`, press Enter).
+> 2. Paste this command and press Enter:
+>    ```bash
+>    xattr -cr ~/Library/Audio/Plug-Ins/VST3/FilthyRich.vst3 ~/Library/Audio/Plug-Ins/Components/FilthyRich.component
+>    ```
+> 3. Reopen your DAW and rescan plugins.
+
+### Windows (`VST3`)
+1. Download and unzip **`FilthyRich-Windows.zip`**.
+2. Move **`FilthyRich.vst3`** into:
+   - `C:\Program Files\Common Files\VST3\FilthyRich.vst3`
+3. Rescan plugins in your DAW.
 
 ---
 

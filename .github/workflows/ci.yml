@@ -41,15 +41,68 @@ jobs:
           cp -R build/FilthyRich_artefacts/Release/AU/FilthyRich.component dist/
           cd dist && zip -r "../FilthyRich-macOS.zip" FilthyRich.vst3 FilthyRich.component
 
-      - name: Upload built plugins artifact
+      - name: Upload macOS artifact
         uses: actions/upload-artifact@v4
         with:
           name: FilthyRich-macOS
           path: FilthyRich-macOS.zip
 
+  build-windows:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Checkout JUCE
+        run: git clone --depth 1 https://github.com/juce-framework/JUCE.git JUCE
+
+      - name: Configure CMake
+        run: >
+          cmake -B build
+          -DCMAKE_BUILD_TYPE=Release
+          -DFILTHYRICH_BUILD_TESTS=ON
+          -DFILTHYRICH_COPY_AFTER_BUILD=OFF
+
+      - name: Build VST3 & Tests
+        run: cmake --build build --config Release --target FilthyRich_VST3 FilthyRichTests -- /m
+
+      - name: Run DSP unit tests
+        run: ctest --test-dir build -C Release --output-on-failure
+
+      - name: Package Windows VST3 bundle
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path dist | Out-Null
+          Copy-Item -Recurse "build/FilthyRich_artefacts/Release/VST3/FilthyRich.vst3" "dist/FilthyRich.vst3"
+          Compress-Archive -Path "dist/FilthyRich.vst3" -DestinationPath "FilthyRich-Windows.zip" -Force
+
+      - name: Upload Windows artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: FilthyRich-Windows
+          path: FilthyRich-Windows.zip
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [ build-macos, build-windows ]
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Download macOS artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: FilthyRich-macOS
+
+      - name: Download Windows artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: FilthyRich-Windows
+
       - name: Publish GitHub Release
-        if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
-          files: FilthyRich-macOS.zip
+          files: |
+            FilthyRich-macOS.zip
+            FilthyRich-Windows.zip
           generate_release_notes: true
