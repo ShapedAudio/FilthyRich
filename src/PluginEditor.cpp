@@ -207,6 +207,7 @@ FilthyRichAudioProcessorEditor::FilthyRichAudioProcessorEditor (FilthyRichAudioP
     addAndMakeVisible (gainMatchButton);
 
     powerButton.setComponentID ("power");
+    powerButton.setMouseCursor (juce::MouseCursor::PointingHandCursor);
     addAndMakeVisible (powerButton);
 
     auto styleTabButton = [this] (juce::TextButton& btn, int groupId)
@@ -300,42 +301,31 @@ void FilthyRichAudioProcessorEditor::applyPreset (int index)
             param->setValueNotifyingHost (param->convertTo0to1 (value));
     };
 
+    auto applyValues = [&] (float drive, float shape, float bias, float tube, float tone, float mix)
+    {
+        setParam ("drive", drive);
+        setParam ("shape", shape);
+        setParam ("bias",  bias);
+        setParam ("tube",  tube);
+        setParam ("tone",  tone);
+        setParam ("mix",   mix);
+
+        driveSlider.setDoubleClickReturnValue (true, drive);
+        shapeSlider.setDoubleClickReturnValue (true, shape);
+        biasSlider.setDoubleClickReturnValue  (true, bias);
+        tubeSlider.setDoubleClickReturnValue  (true, tube);
+        toneSlider.setDoubleClickReturnValue  (true, tone);
+        mixSlider.setDoubleClickReturnValue   (true, mix);
+    };
+
     if (index == 0)
-    {
-        setParam ("drive", 4.5f);
-        setParam ("shape", 0.10f);
-        setParam ("bias",  0.04f);
-        setParam ("tube",  0.35f);
-        setParam ("tone",  0.72f);
-        setParam ("mix",   0.78f);
-    }
+        applyValues (4.5f, 0.10f, 0.04f, 0.35f, 0.72f, 0.78f);
     else if (index == 1)
-    {
-        setParam ("drive", 10.5f);
-        setParam ("shape", 0.35f);
-        setParam ("bias",  0.14f);
-        setParam ("tube",  0.65f);
-        setParam ("tone",  0.62f);
-        setParam ("mix",   0.90f);
-    }
+        applyValues (10.5f, 0.35f, 0.14f, 0.65f, 0.62f, 0.90f);
     else if (index == 2)
-    {
-        setParam ("drive", 8.0f);
-        setParam ("shape", 0.88f);
-        setParam ("bias",  0.0f);
-        setParam ("tube",  0.25f);
-        setParam ("tone",  0.80f);
-        setParam ("mix",   0.85f);
-    }
+        applyValues (8.0f, 0.88f, 0.0f, 0.25f, 0.80f, 0.85f);
     else
-    {
-        setParam ("drive", 1.2f);
-        setParam ("shape", 0.0f);
-        setParam ("bias",  0.0f);
-        setParam ("tube",  0.0f);
-        setParam ("tone",  1.0f);
-        setParam ("mix",   0.40f);
-    }
+        applyValues (1.2f, 0.0f, 0.0f, 0.0f, 1.0f, 0.40f);
 
     repaint();
 }
