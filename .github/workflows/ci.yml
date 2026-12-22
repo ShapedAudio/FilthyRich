@@ -24,7 +24,7 @@ permissions:
 
 jobs:
   build-macos:
-    runs-on: macos-latest
+    runs-on: macos-15-intel
     timeout-minutes: 35
 
     steps:
@@ -49,6 +49,7 @@ jobs:
         run: >
           cmake -G Ninja -B build
           -DCMAKE_BUILD_TYPE=Release
+          -DCMAKE_OSX_ARCHITECTURES="arm64;x86_64"
           -DFILTHYRICH_BUILD_TESTS=ON
           -DFILTHYRICH_COPY_AFTER_BUILD=OFF
           -DFILTHYRICH_ENABLE_LTO=OFF
