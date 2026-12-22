@@ -8,7 +8,7 @@ This project is about building real intuition, session after session. For me as 
 
 **More control, more understanding of your sound. Better Productions.**
 
-**[Visit the FilthyRich page](https://joeymondeel.github.io/FilthyRich/)** &middot; **[Download latest release (macOS & Windows)](https://github.com/joeymondeel/FilthyRich/releases/latest)**
+**[Visit the FilthyRich page](https://filthyrich.shapedaudio.com/)** &middot; **[Download latest release (macOS & Windows)](https://github.com/ShapedAudio/FilthyRich/releases/latest)**
 
 ![FilthyRich in FL Studio — Wave Mode](docs/assets/wave-mode.png)
 
@@ -34,7 +34,7 @@ This project is about building real intuition, session after session. For me as 
 
 ## Install
 
-Download the latest release from **[GitHub Releases](https://github.com/joeymondeel/FilthyRich/releases/latest)**:
+Download the latest release from **[GitHub Releases](https://github.com/ShapedAudio/FilthyRich/releases/latest)**:
 
 ### macOS (`VST3` & `AU`)
 1. Download and unzip **`FilthyRich-macOS.zip`**.
@@ -68,7 +68,7 @@ Download the latest release from **[GitHub Releases](https://github.com/joeymond
 Requirements: macOS, Xcode Command Line Tools, CMake 3.22+, Git.
 
 ```bash
-git clone https://github.com/joeymondeel/FilthyRich.git
+git clone https://github.com/ShapedAudio/FilthyRich.git
 cd FilthyRich
 git clone --depth 1 https://github.com/juce-framework/JUCE.git
 

@@ -16,8 +16,8 @@ else()
 endif()
 
 juce_add_plugin(FilthyRich
-    COMPANY_NAME "Joey Mondeel"
-    BUNDLE_ID "com.joeymondeel.FilthyRich"
+    COMPANY_NAME "Shaped Audio"
+    BUNDLE_ID "com.shapedaudio.FilthyRich"
     IS_SYNTH FALSE
     NEEDS_MIDI_INPUT FALSE
     NEEDS_MIDI_OUTPUT FALSE
