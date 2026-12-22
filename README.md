@@ -2,11 +2,13 @@
 
 > A distortion plugin built for control, clarity, and real understanding of your sound.
 
-**More control, more understanding of your sound. Better Productions.**
-
 Hey! **FilthyRich** is a passion project born out of pure curiosity. I wanted to build a distortion plugin that goes beyond slapping a single "magic" knob on a track—something that pulls you closer to the core of your sound instead of hiding the process behind a black box.
 
 This project is about building real intuition, session after session. For me as the developer learning how distortion truly behaves under the hood, and for you as a producer who wants more control and a deeper understanding of what happens to your sound. No gimmicks, just honest feedback and a tactile space to shape sound with intent.
+
+**More control, more understanding of your sound. Better Productions.**
+
+**[Visit the FilthyRich page](https://joeymondeel.github.io/FilthyRich/)** &middot; **[Download latest macOS build (Actions)](https://github.com/joeymondeel/FilthyRich/actions)**
 
 ![FilthyRich in FL Studio — Wave Mode](docs/assets/wave-mode.png)
 
@@ -32,17 +34,23 @@ This project is about building real intuition, session after session. For me as 
 
 ## Install (macOS)
 
-1. Build or download `FilthyRich.vst3` (and optional `FilthyRich.component` for Audio Unit).
-2. Copy them into:
-   - **VST3:** `~/Library/Audio/Plug-Ins/VST3/`
-   - **AU:** `~/Library/Audio/Plug-Ins/Components/`
-3. Rescan plugins in your DAW (FL Studio: **Options → Manage plugins → Find installed plugins**).
+1. Download **`FilthyRich-macOS`** from the latest green workflow run under **[GitHub Actions → Artifacts](https://github.com/joeymondeel/FilthyRich/actions)** (or build it yourself below).
+2. Unzip and copy the plugin bundles into:
+   - **VST3:** `~/Library/Audio/Plug-Ins/VST3/FilthyRich.vst3`
+   - **AU:** `~/Library/Audio/Plug-Ins/Components/FilthyRich.component`
+3. Rescan plugins in your DAW.
 
-> **Note:** Local/unsigned builds on macOS may need Gatekeeper approval in **System Settings → Privacy & Security** or `xattr -cr ~/Library/Audio/Plug-Ins/VST3/FilthyRich.vst3`.
+> **macOS Gatekeeper:** Because this build is not yet signed & notarized with an Apple Developer ID, macOS may block it the first time. Either approve it in **System Settings → Privacy & Security**, or remove the quarantine flag in Terminal:
+> ```bash
+> xattr -cr ~/Library/Audio/Plug-Ins/VST3/FilthyRich.vst3
+> ```
 
 ---
 
-## Build from Source
+<details>
+<summary><strong>For developers: Build from source &amp; run tests</strong></summary>
+
+<br />
 
 Requirements: macOS, Xcode Command Line Tools, CMake 3.22+, Git.
 
@@ -53,6 +61,7 @@ git clone --depth 1 https://github.com/juce-framework/JUCE.git
 
 cmake -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build --target FilthyRich_VST3 FilthyRich_AU FilthyRichTests -j
+ctest --test-dir build --output-on-failure
 ```
 
 To build a **Universal Binary** (Apple Silicon + Intel) for sharing with other producers:
@@ -62,24 +71,7 @@ cmake -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_OSX_ARCHITECTURES="arm64;x86_6
 cmake --build build --target FilthyRich_VST3 FilthyRich_AU -j
 ```
 
----
-
-## Run Tests
-
-The DSP test suite verifies numerical stability, dry pass-through, DC blocking, RMS gain matching, state save/load round-tripping, variable buffer sizes (for FL Studio compatibility), and distinct waveshaper modes:
-
-```bash
-ctest --test-dir build --output-on-failure
-```
-
----
-
-## Roadmap
-
-- Oversampling (2× / 4×) to reduce aliasing at extreme drive & wavefold settings
-- Pre/post tilt EQ and mid/side option
-- Signed & notarized macOS installer (`.pkg`)
-- Windows VST3 build via GitHub Actions
+</details>
 
 ---
 
