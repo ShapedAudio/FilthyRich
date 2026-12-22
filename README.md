@@ -90,6 +90,12 @@ cmake --build build --target FilthyRich_VST3 FilthyRich_AU -j
 
 ---
 
+## Built with AI
+
+No secrets here: **FilthyRich** is built transparently with **AI assistance** across DSP implementation, C++/JUCE UI code, automated testing, documentation, and design exploration — guided, tested in real DAW sessions, and directed by a human producer.
+
+---
+
 ## License
 
 Released under the [MIT License](LICENSE).
