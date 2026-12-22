@@ -69,17 +69,19 @@
           <span class="panel-sub">Captured directly inside FL Studio on macOS</span>
         </div>
         <div class="mode-switch" role="tablist" aria-label="Oscilloscope view">
-          <button class="mode-btn active" data-img="assets/wave-mode.png"
-            data-caption="TIME DOMAIN — Dry input vs. shaped output waveform">WAVE</button>
-          <button class="mode-btn" data-img="assets/curve-mode.png"
+          <button class="mode-btn active" data-img="assets/curve-mode.png"
             data-caption="TRANSFER CURVE — Real-time waveshaping curve with live operating dot">CURVE</button>
+          <button class="mode-btn" data-img="assets/wave-mode.png"
+            data-caption="TIME DOMAIN — Dry input vs. shaped output waveform">WAVE</button>
+          <button class="mode-btn" data-img="assets/spec-mode.png"
+            data-caption="HARMONIC SPECTRUM — Live 1024-pt FFT showing dry vs. saturated harmonics">SPEC</button>
         </div>
       </div>
 
       <div class="frame-shell">
-        <img id="preview-image" src="assets/wave-mode.png" alt="FilthyRich running inside FL Studio" />
+        <img id="preview-image" src="assets/curve-mode.png" alt="FilthyRich v0.3.0 running in CURVE mode" />
       </div>
-      <p id="preview-caption" class="frame-caption">TIME DOMAIN &mdash; Dry input vs. shaped output waveform</p>
+      <p id="preview-caption" class="frame-caption">TRANSFER CURVE &mdash; Real-time waveshaping curve with live operating dot</p>
     </section>
 
     <section id="controls" class="deck-section">
@@ -123,8 +125,9 @@
             faceplate.</p>
           <ul class="spec-list">
             <li><span>TONE</span><span>400 Hz &ndash; 18 kHz LPF</span></li>
-            <li><span>MIX</span><span>0% &ndash; 100% dry/wet</span></li>
-            <li><span>PRESETS</span><span>Tape, Triode, Fold, Clean</span></li>
+            <li><span>CLEAN SUB</span><span>120 Hz Linkwitz-Riley</span></li>
+            <li><span>MIX / OVERSAMPLING</span><span>0&ndash;100% &middot; 1X/2X/4X</span></li>
+            <li><span>WORKFLOW</span><span>A/B, Presets, Zoom</span></li>
           </ul>
         </article>
       </div>

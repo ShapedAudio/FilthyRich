@@ -10,14 +10,16 @@ This project is about building real intuition, session after session. For me as 
 
 **[Visit the FilthyRich page](https://shapedaudio.com/FilthyRich/)** &middot; **[Download latest release (macOS & Windows)](https://github.com/ShapedAudio/FilthyRich/releases/latest)**
 
-![FilthyRich in FL Studio — Wave Mode](docs/assets/wave-mode.png)
+![FilthyRich v0.3.0 — Transfer Curve Mode](docs/assets/curve-mode.png)
 
 ---
 
 ## Highlights
 
-- **Interactive CRT Waveform Monitor** — toggle between live **TIME DOMAIN** (`DRY INPUT` vs `SHAPED OUTPUT`) and the real-time **TRANSFER CURVE** with a live operating dot.
+- **3-Mode Interactive CRT Monitor** — switch between **CURVE** (default real-time transfer curve with live operating dot), **WAVE** (zero-crossing triggered time-domain oscilloscope), and **SPEC** (1024-pt FFT harmonic spectrum analyzer).
 - **Honest Gain Staging & Gain Match** — `INPUT` and `OUTPUT` trims in dB paired with smoothed RMS **Gain Match**, so loudness never fools your ears.
+- **Clean Sub Crossover (`< 120 Hz DRY`)** — phase-coherent Linkwitz-Riley 120 Hz split with click-free crossfade so sub fundamentals stay tight while mids and highs saturate.
+- **Oversampling (`1X` / `2X` / `4X`)** — selectable polyphase IIR oversampling (default `2X`) with host latency reporting for clean highs under heavy drive and wavefolding.
 - **Continuous Waveshaping Engine**
   - **Drive** — pushes your signal from gentle warmth into thick saturation.
   - **Shape / Fold** — morphs smoothly from soft clip (`tanh`) to hard clip to wavefolding (`sin`).
@@ -25,10 +27,10 @@ This project is about building real intuition, session after session. For me as 
   - **Tube / Stage** — blends in a second asymmetric saturation stage in series.
   - **Tone** — 1-pole low-pass filter (`400 Hz – 18 kHz`) to tame harsh highs.
   - **Mix** — parallel dry/wet blend.
-- **Tactile Vintage Hardware Interface** — walnut side panels, brushed black aluminum, drive-reactive `12AX7` vacuum tubes, and amber-backlit analog VU meters.
+- **Studio Workflow Polish** — **A / B** compare slots, clickable **POWER** bypass with smooth crossfade, double-click knobs to reset to the active preset default, and **80% / 100% / 120%** UI zoom.
 - **Instant Character Presets** — `WARM TAPE`, `TRIODE CRUNCH`, `WAVEFOLD`, and `CLEAN`.
 
-![FilthyRich in FL Studio — Transfer Curve Mode](docs/assets/curve-mode.png)
+![FilthyRich v0.3.0 — Harmonic Spectrum Mode](docs/assets/spec-mode.png)
 
 ---
 
