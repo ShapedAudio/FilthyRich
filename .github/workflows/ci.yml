@@ -1,0 +1,39 @@
+name: CI
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  build-macos:
+    runs-on: macos-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Checkout JUCE
+        run: git clone --depth 1 https://github.com/juce-framework/JUCE.git JUCE
+
+      - name: Configure CMake
+        run: >
+          cmake -B build
+          -DCMAKE_BUILD_TYPE=Release
+          -DFILTHYRICH_BUILD_TESTS=ON
+          -DFILTHYRICH_COPY_AFTER_BUILD=OFF
+
+      - name: Build VST3, AU & Tests
+        run: cmake --build build --target FilthyRich_VST3 FilthyRich_AU FilthyRichTests -j 4
+
+      - name: Run DSP unit tests
+        run: ctest --test-dir build --output-on-failure
+
+      - name: Upload built plugins
+        uses: actions/upload-artifact@v4
+        with:
+          name: FilthyRich-macOS
+          path: |
+            build/FilthyRich_artefacts/Release/VST3/FilthyRich.vst3
+            build/FilthyRich_artefacts/Release/AU/FilthyRich.component
