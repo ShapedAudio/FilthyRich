@@ -221,6 +221,7 @@ namespace
         setParam (writer, "gainMatch", 1.0f);
         setParam (writer, "power", 0.0f);
         setParam (writer, "oversampling", 2.0f);
+        setParam (writer, "cleanSub", 1.0f);
 
         juce::MemoryBlock state;
         writer.getStateInformation (state);
@@ -244,6 +245,7 @@ namespace
             && near ("output", 3.2f)
             && reader.apvts.getRawParameterValue ("gainMatch")->load() > 0.5f
             && reader.apvts.getRawParameterValue ("power")->load() < 0.5f
+            && reader.apvts.getRawParameterValue ("cleanSub")->load() > 0.5f
             && reader.getActiveOversamplingFactor() == 4,
             "State save/load round-trips all parameters");
     }
@@ -341,6 +343,51 @@ namespace
 
         check (maxDiff < 1e-4f, "Power bypass passes dry input untouched");
     }
+
+    void testCleanSubPreservesLowEnd()
+    {
+        const double sr = 48000.0;
+        const int totalSamples = 8192;
+
+        auto runSub = [&] (bool cleanSubOn)
+        {
+            FilthyRichAudioProcessor proc;
+            proc.prepareToPlay (sr, 512);
+            setParam (proc, "input", 0.0f);
+            setParam (proc, "output", 0.0f);
+            setParam (proc, "drive", 16.0f);
+            setParam (proc, "shape", 0.5f);
+            setParam (proc, "bias", 0.0f);
+            setParam (proc, "tube", 0.0f);
+            setParam (proc, "tone", 1.0f);
+            setParam (proc, "mix", 1.0f);
+            setParam (proc, "gainMatch", 0.0f);
+            setParam (proc, "oversampling", 0.0f);
+            setParam (proc, "cleanSub", cleanSubOn ? 1.0f : 0.0f);
+
+            juce::AudioBuffer<float> buffer (2, totalSamples);
+            fillSine (buffer, sr, 45.0f, 0.25f);
+            juce::MidiBuffer midi;
+            proc.processBlock (buffer, midi);
+            return buffer;
+        };
+
+        juce::AudioBuffer<float> ref (2, totalSamples);
+        fillSine (ref, sr, 45.0f, 0.25f);
+
+        const auto fullBand = runSub (false);
+        const auto cleanSub = runSub (true);
+
+        const float refRms      = computeRms (ref, 4096);
+        const float fullBandRms = computeRms (fullBand, 4096);
+        const float cleanSubRms = computeRms (cleanSub, 4096);
+
+        const float fullErr = std::abs (fullBandRms - refRms);
+        const float cleanErr = std::abs (cleanSubRms - refRms);
+
+        check (cleanErr < fullErr * 0.6f,
+               "Clean Sub preserves 45 Hz sub fundamental under heavy drive");
+    }
 }
 
 int main()
@@ -356,6 +403,7 @@ int main()
     testTransferCurveDistinctModes();
     testOversamplingModes();
     testPowerBypass();
+    testCleanSubPreservesLowEnd();
 
     std::cout << "\nFinished with " << failures << " failure(s).\n";
     return failures == 0 ? 0 : 1;

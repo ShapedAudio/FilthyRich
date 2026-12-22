@@ -24,6 +24,9 @@ class FilthyRichAudioProcessorEditor : public juce::AudioProcessorEditor,
                                        private juce::Timer
 {
 public:
+    static constexpr int fftOrder = 10;
+    static constexpr int fftSize  = 1 << fftOrder;
+
     explicit FilthyRichAudioProcessorEditor (FilthyRichAudioProcessor&);
     ~FilthyRichAudioProcessorEditor() override;
 
@@ -31,8 +34,12 @@ public:
     void resized() override;
 
 private:
+    enum class MonitorMode { Wave, Curve, Spectrum };
+
     void timerCallback() override;
     void applyPreset (int index);
+    void switchAbSlot (bool selectB);
+    void updateSpectrumData();
 
     void drawWoodPanel (juce::Graphics& g, juce::Rectangle<float> area, bool isLeft) const;
     void drawChassisScrew (juce::Graphics& g, float cx, float cy, float radius) const;
@@ -61,9 +68,15 @@ private:
     juce::Slider mixSlider;
 
     juce::ToggleButton gainMatchButton;
+    juce::ToggleButton cleanSubButton;
     juce::ToggleButton powerButton;
-    juce::TextButton waveModeButton { "WAVE" };
+
+    juce::TextButton waveModeButton  { "WAVE" };
     juce::TextButton curveModeButton { "CURVE" };
+    juce::TextButton specModeButton  { "SPEC" };
+
+    juce::TextButton slotAButton { "A" };
+    juce::TextButton slotBButton { "B" };
 
     juce::TextButton presetTapeButton   { "WARM TAPE" };
     juce::TextButton presetTriodeButton { "TRIODE CRUNCH" };
@@ -77,8 +90,13 @@ private:
     juce::TextButton zoomButton { "100%" };
     int zoomIndex = 1;
 
-    bool showCurveMode = true;
+    MonitorMode monitorMode = MonitorMode::Curve;
     int activePreset = 0;
+
+    bool slotBActive = false;
+    bool slotBInitialized = false;
+    juce::ValueTree stateA;
+    juce::ValueTree stateB;
 
     using SliderAttachment = juce::AudioProcessorValueTreeState::SliderAttachment;
     using ButtonAttachment = juce::AudioProcessorValueTreeState::ButtonAttachment;
@@ -92,6 +110,7 @@ private:
     std::unique_ptr<SliderAttachment> toneAttachment;
     std::unique_ptr<SliderAttachment> mixAttachment;
     std::unique_ptr<ButtonAttachment> gainMatchAttachment;
+    std::unique_ptr<ButtonAttachment> cleanSubAttachment;
     std::unique_ptr<ButtonAttachment> powerAttachment;
 
     juce::Rectangle<float> leftWoodBounds;
@@ -103,12 +122,20 @@ private:
     juce::Rectangle<float> outputVuBayBounds;
     juce::Rectangle<float> deckBounds;
     juce::Rectangle<float> gainMatchCardBounds;
+    juce::Rectangle<float> cleanSubCardBounds;
     juce::Rectangle<float> gainStagingBounds;
     juce::Rectangle<float> engineBounds;
     juce::Rectangle<float> voicingBounds;
 
     std::array<float, FilthyRichAudioProcessor::scopeSize> dryTrace {};
     std::array<float, FilthyRichAudioProcessor::scopeSize> wetTrace {};
+
+    juce::dsp::FFT fft { fftOrder };
+    juce::dsp::WindowingFunction<float> fftWindow { fftSize, juce::dsp::WindowingFunction<float>::hann };
+    std::array<float, fftSize * 2> dryFftData {};
+    std::array<float, fftSize * 2> wetFftData {};
+    std::array<float, fftSize / 2> drySpectrumDb {};
+    std::array<float, fftSize / 2> wetSpectrumDb {};
 
     float inputVuDisplay  = 0.0f;
     float outputVuDisplay = 0.0f;

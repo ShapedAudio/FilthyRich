@@ -56,6 +56,9 @@ juce::AudioProcessorValueTreeState::ParameterLayout FilthyRichAudioProcessor::cr
       "oversampling", "Oversampling",
       juce::StringArray { "1x", "2x", "4x" }, 1));
 
+  params.push_back (std::make_unique<juce::AudioParameterBool> (
+      "cleanSub", "Clean Sub", false));
+
   return { params.begin(), params.end() };
 }
 
@@ -107,6 +110,7 @@ void FilthyRichAudioProcessor::prepareToPlay (double sampleRate, int samplesPerB
   powerSmoothed.setCurrentAndTargetValue      (apvts.getRawParameterValue ("power")->load() > 0.5f ? 1.0f : 0.0f);
 
   const int maxBlock = juce::jmax (1, samplesPerBlock);
+  preparedBlockSize = maxBlock;
   oversampler2x.initProcessing (static_cast<size_t> (maxBlock));
   oversampler4x.initProcessing (static_cast<size_t> (maxBlock));
   oversampler2x.reset();
@@ -120,6 +124,11 @@ void FilthyRichAudioProcessor::prepareToPlay (double sampleRate, int samplesPerB
   dcPrevIn[0]  = dcPrevIn[1]  = 0.0f;
   dcPrevOut[0] = dcPrevOut[1] = 0.0f;
   toneState[0] = toneState[1] = 0.0f;
+  juce::dsp::ProcessSpec spec { sampleRate, static_cast<juce::uint32> (maxBlock), 2 };
+  subCrossover.prepare (spec);
+  subCrossover.setType (juce::dsp::LinkwitzRileyFilterType::lowpass);
+  subCrossover.setCutoffFrequency (120.0f);
+  subCrossover.reset();
 
   envCoeff = std::exp (-1.0f / (0.15f * currentSampleRate));
   inEnv  = 0.0f;
@@ -127,6 +136,7 @@ void FilthyRichAudioProcessor::prepareToPlay (double sampleRate, int samplesPerB
 
   dryInputBuffer.setSize (2, maxBlock, false, true, true);
   dryPreBypassBuffer.setSize (2, maxBlock, false, true, true);
+  subLowBuffer.setSize (2, maxBlock, false, true, true);
 
   dryScopeBuffer.fill (0.0f);
   wetScopeBuffer.fill (0.0f);
@@ -203,6 +213,7 @@ void FilthyRichAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, j
   {
     dryInputBuffer.setSize (numChannels, numSamples, false, false, true);
     dryPreBypassBuffer.setSize (numChannels, numSamples, false, false, true);
+    subLowBuffer.setSize (numChannels, numSamples, false, false, true);
   }
 
   for (int ch = 0; ch < numChannels; ++ch)
@@ -230,6 +241,7 @@ void FilthyRichAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, j
   powerSmoothed.setTargetValue      (apvts.getRawParameterValue ("power")->load() > 0.5f ? 1.0f : 0.0f);
 
   const bool gainMatchOn = apvts.getRawParameterValue ("gainMatch")->load() > 0.5f;
+  const bool cleanSubOn  = apvts.getRawParameterValue ("cleanSub")->load() > 0.5f;
 
   for (int s = 0; s < numSamples; ++s)
   {
@@ -238,7 +250,14 @@ void FilthyRichAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, j
     {
       const float dry = buffer.getReadPointer (ch)[s] * inGain;
       dryInputBuffer.getWritePointer (ch)[s] = dry;
-      buffer.getWritePointer (ch)[s] = dry;
+
+      float low = 0.0f;
+      float high = dry;
+      if (ch < 2)
+        subCrossover.processSample (ch, dry, low, high);
+      subLowBuffer.getWritePointer (ch)[s] = low;
+
+      buffer.getWritePointer (ch)[s] = cleanSubOn ? high : dry;
     }
   }
 
@@ -275,21 +294,27 @@ void FilthyRichAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, j
   };
 
   juce::dsp::AudioBlock<float> mainBlock (buffer);
-  if (osMode == 1 && numChannels <= 2)
+  const int chunkSize = juce::jmax (1, preparedBlockSize);
+  for (int offset = 0; offset < numSamples; offset += chunkSize)
   {
-    auto osBlock = oversampler2x.processSamplesUp (mainBlock);
-    runNonlinearBlock (osBlock);
-    oversampler2x.processSamplesDown (mainBlock);
-  }
-  else if (osMode == 2 && numChannels <= 2)
-  {
-    auto osBlock = oversampler4x.processSamplesUp (mainBlock);
-    runNonlinearBlock (osBlock);
-    oversampler4x.processSamplesDown (mainBlock);
-  }
-  else
-  {
-    runNonlinearBlock (mainBlock);
+    const int thisChunk = juce::jmin (chunkSize, numSamples - offset);
+    auto subBlock = mainBlock.getSubBlock (static_cast<size_t> (offset), static_cast<size_t> (thisChunk));
+    if (osMode == 1 && numChannels <= 2)
+    {
+      auto osBlock = oversampler2x.processSamplesUp (subBlock);
+      runNonlinearBlock (osBlock);
+      oversampler2x.processSamplesDown (subBlock);
+    }
+    else if (osMode == 2 && numChannels <= 2)
+    {
+      auto osBlock = oversampler4x.processSamplesUp (subBlock);
+      runNonlinearBlock (osBlock);
+      oversampler4x.processSamplesDown (subBlock);
+    }
+    else
+    {
+      runNonlinearBlock (subBlock);
+    }
   }
 
   float blockInSq = 0.0f;
@@ -318,6 +343,9 @@ void FilthyRichAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, j
         toneState[ch] = wet * (1.0f - toneCoeff) + toneState[ch] * toneCoeff;
         wet = toneState[ch];
       }
+
+      if (cleanSubOn)
+        wet += subLowBuffer.getReadPointer (ch)[s];
 
       const float blended = dry * (1.0f - mix) + wet * mix;
       drySumSq += dry * dry;
@@ -389,6 +417,20 @@ void FilthyRichAudioProcessor::copyScopeData (float* dryDest, float* wetDest, in
       break;
     }
   }
+
+  for (int i = 0; i < count; ++i)
+  {
+    const int idx = (start + i) % scopeBufferSize;
+    dryDest[i] = dryScopeBuffer[static_cast<size_t> (idx)];
+    wetDest[i] = wetScopeBuffer[static_cast<size_t> (idx)];
+  }
+}
+
+void FilthyRichAudioProcessor::copyFftWindow (float* dryDest, float* wetDest, int numPoints) const
+{
+  const int count = juce::jlimit (0, scopeBufferSize, numPoints);
+  const int wp = scopeWritePos.load (std::memory_order_relaxed);
+  const int start = (wp - count + scopeBufferSize) % scopeBufferSize;
 
   for (int i = 0; i < count; ++i)
   {

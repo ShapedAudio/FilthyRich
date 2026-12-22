@@ -43,6 +43,8 @@ public:
   float getTubeGlow() const noexcept { return tubeGlowLevel.load (std::memory_order_relaxed); }
   float computeTransferSample (float x) const noexcept;
   int getActiveOversamplingFactor() const noexcept;
+  double getCurrentSampleRateHz() const noexcept { return static_cast<double> (currentSampleRate); }
+  void copyFftWindow (float* dryDest, float* wetDest, int numPoints) const;
 
 private:
   float processNonlinearSample (float x, float drive, float bias, float shape, float tube, int ch) noexcept;
@@ -63,6 +65,7 @@ private:
   float dcPrevOut[2] = { 0.0f, 0.0f };
   float dcCoeff      = 0.995f;
   float toneState[2] = { 0.0f, 0.0f };
+  juce::dsp::LinkwitzRileyFilter<float> subCrossover;
   float currentSampleRate = 44100.0f;
 
   float inEnv    = 0.0f;
@@ -72,9 +75,11 @@ private:
   juce::dsp::Oversampling<float> oversampler2x { 2, 1, juce::dsp::Oversampling<float>::filterHalfBandPolyphaseIIR, true };
   juce::dsp::Oversampling<float> oversampler4x { 2, 2, juce::dsp::Oversampling<float>::filterHalfBandPolyphaseIIR, true };
   int lastOversamplingMode = 1;
+  int preparedBlockSize = 512;
 
   juce::AudioBuffer<float> dryInputBuffer;
   juce::AudioBuffer<float> dryPreBypassBuffer;
+  juce::AudioBuffer<float> subLowBuffer;
 
   std::array<float, scopeBufferSize> dryScopeBuffer {};
   std::array<float, scopeBufferSize> wetScopeBuffer {};
