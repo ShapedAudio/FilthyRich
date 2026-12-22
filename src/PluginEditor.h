@@ -77,7 +77,7 @@ private:
     juce::TextButton zoomButton { "100%" };
     int zoomIndex = 1;
 
-    bool showCurveMode = false;
+    bool showCurveMode = true;
     int activePreset = 0;
 
     using SliderAttachment = juce::AudioProcessorValueTreeState::SliderAttachment;

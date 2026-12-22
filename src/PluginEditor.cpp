@@ -223,7 +223,7 @@ FilthyRichAudioProcessorEditor::FilthyRichAudioProcessorEditor (FilthyRichAudioP
 
     styleTabButton (waveModeButton, 101);
     styleTabButton (curveModeButton, 101);
-    waveModeButton.setToggleState (true, juce::dontSendNotification);
+    curveModeButton.setToggleState (true, juce::dontSendNotification);
 
     waveModeButton.onClick  = [this] { showCurveMode = false; repaint(); };
     curveModeButton.onClick = [this] { showCurveMode = true; repaint(); };
