@@ -1,0 +1,77 @@
+#pragma once
+#include <array>
+#include <atomic>
+#include <juce_audio_processors/juce_audio_processors.h>
+
+class FilthyRichAudioProcessor : public juce::AudioProcessor {
+public:
+  static constexpr int scopeSize = 512;
+
+  FilthyRichAudioProcessor();
+  ~FilthyRichAudioProcessor() override = default;
+
+  void prepareToPlay(double sampleRate, int samplesPerBlock) override;
+  void releaseResources() override;
+  bool isBusesLayoutSupported(const BusesLayout &layouts) const override;
+  void processBlock(juce::AudioBuffer<float> &, juce::MidiBuffer &) override;
+
+  juce::AudioProcessorEditor *createEditor() override;
+  bool hasEditor() const override { return true; }
+
+  const juce::String getName() const override { return JucePlugin_Name; }
+  bool acceptsMidi() const override { return false; }
+  bool producesMidi() const override { return false; }
+  bool isMidiEffect() const override { return false; }
+  double getTailLengthSeconds() const override { return 0.0; }
+
+  int getNumPrograms() override { return 1; }
+  int getCurrentProgram() override { return 0; }
+  void setCurrentProgram(int) override {}
+  const juce::String getProgramName(int) override { return {}; }
+  void changeProgramName(int, const juce::String &) override {}
+
+  juce::AudioProcessorValueTreeState apvts;
+
+  void getStateInformation (juce::MemoryBlock& destData) override;
+  void setStateInformation (const void* data, int sizeInBytes) override;
+
+  void copyScopeData (float* dryDest, float* wetDest, int numPoints) const;
+  float getInputMeterRms() const noexcept { return inputMeterRms.load (std::memory_order_relaxed); }
+  float getOutputMeterRms() const noexcept { return outputMeterRms.load (std::memory_order_relaxed); }
+  float getTubeGlow() const noexcept { return tubeGlowLevel.load (std::memory_order_relaxed); }
+  float computeTransferSample (float x) const noexcept;
+
+private:
+  juce::SmoothedValue<float> inputGainSmoothed;
+  juce::SmoothedValue<float> driveSmoothed;
+  juce::SmoothedValue<float> mixSmoothed;
+  juce::SmoothedValue<float> outputGainSmoothed;
+  juce::SmoothedValue<float> biasSmoothed;
+  juce::SmoothedValue<float> shapeSmoothed;
+
+  float dcPrevIn[2]  = { 0.0f, 0.0f };
+  float dcPrevOut[2] = { 0.0f, 0.0f };
+  float dcCoeff      = 0.995f;
+
+  juce::SmoothedValue<float> tubeSmoothed;
+  juce::SmoothedValue<float> toneSmoothed;
+
+  float toneState[2] = { 0.0f, 0.0f };
+  float currentSampleRate = 44100.0f;
+
+  juce::SmoothedValue<float> matchGainSmoothed;
+  float inEnv    = 0.0f;
+  float outEnv   = 0.0f;
+  float envCoeff = 0.999f;
+
+  std::array<float, scopeSize> dryScopeBuffer {};
+  std::array<float, scopeSize> wetScopeBuffer {};
+  std::atomic<int> scopeWritePos { 0 };
+  std::atomic<float> inputMeterRms { 0.0f };
+  std::atomic<float> outputMeterRms { 0.0f };
+  std::atomic<float> tubeGlowLevel { 0.0f };
+
+  static juce::AudioProcessorValueTreeState::ParameterLayout createParameterLayout();
+
+  JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(FilthyRichAudioProcessor)
+};
