@@ -60,6 +60,7 @@ private:
   juce::SmoothedValue<float> toneSmoothed;
   juce::SmoothedValue<float> matchGainSmoothed;
   juce::SmoothedValue<float> powerSmoothed;
+  juce::SmoothedValue<float> cleanSubSmoothed;
 
   float dcPrevIn[2]  = { 0.0f, 0.0f };
   float dcPrevOut[2] = { 0.0f, 0.0f };

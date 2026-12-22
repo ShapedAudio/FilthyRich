@@ -97,6 +97,7 @@ void FilthyRichAudioProcessor::prepareToPlay (double sampleRate, int samplesPerB
   toneSmoothed.reset       (sampleRate, rampSeconds);
   matchGainSmoothed.reset  (sampleRate, 0.05);
   powerSmoothed.reset      (sampleRate, 0.015);
+  cleanSubSmoothed.reset   (sampleRate, 0.015);
 
   inputGainSmoothed.setCurrentAndTargetValue  (juce::Decibels::decibelsToGain (apvts.getRawParameterValue ("input")->load()));
   driveSmoothed.setCurrentAndTargetValue      (apvts.getRawParameterValue ("drive")->load());
@@ -108,6 +109,7 @@ void FilthyRichAudioProcessor::prepareToPlay (double sampleRate, int samplesPerB
   toneSmoothed.setCurrentAndTargetValue       (apvts.getRawParameterValue ("tone")->load());
   matchGainSmoothed.setCurrentAndTargetValue  (1.0f);
   powerSmoothed.setCurrentAndTargetValue      (apvts.getRawParameterValue ("power")->load() > 0.5f ? 1.0f : 0.0f);
+  cleanSubSmoothed.setCurrentAndTargetValue   (apvts.getRawParameterValue ("cleanSub")->load() > 0.5f ? 1.0f : 0.0f);
 
   const int maxBlock = juce::jmax (1, samplesPerBlock);
   preparedBlockSize = maxBlock;
@@ -241,11 +243,12 @@ void FilthyRichAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, j
   powerSmoothed.setTargetValue      (apvts.getRawParameterValue ("power")->load() > 0.5f ? 1.0f : 0.0f);
 
   const bool gainMatchOn = apvts.getRawParameterValue ("gainMatch")->load() > 0.5f;
-  const bool cleanSubOn  = apvts.getRawParameterValue ("cleanSub")->load() > 0.5f;
+  cleanSubSmoothed.setTargetValue (apvts.getRawParameterValue ("cleanSub")->load() > 0.5f ? 1.0f : 0.0f);
 
   for (int s = 0; s < numSamples; ++s)
   {
     const float inGain = inputGainSmoothed.getNextValue();
+    const float subBlend = cleanSubSmoothed.getNextValue();
     for (int ch = 0; ch < numChannels; ++ch)
     {
       const float dry = buffer.getReadPointer (ch)[s] * inGain;
@@ -255,9 +258,9 @@ void FilthyRichAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, j
       float high = dry;
       if (ch < 2)
         subCrossover.processSample (ch, dry, low, high);
-      subLowBuffer.getWritePointer (ch)[s] = low;
+      subLowBuffer.getWritePointer (ch)[s] = low * subBlend;
 
-      buffer.getWritePointer (ch)[s] = cleanSubOn ? high : dry;
+      buffer.getWritePointer (ch)[s] = dry * (1.0f - subBlend) + high * subBlend;
     }
   }
 
@@ -344,8 +347,7 @@ void FilthyRichAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, j
         wet = toneState[ch];
       }
 
-      if (cleanSubOn)
-        wet += subLowBuffer.getReadPointer (ch)[s];
+      wet += subLowBuffer.getReadPointer (ch)[s];
 
       const float blended = dry * (1.0f - mix) + wet * mix;
       drySumSq += dry * dry;
