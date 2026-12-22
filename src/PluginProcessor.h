@@ -2,10 +2,12 @@
 #include <array>
 #include <atomic>
 #include <juce_audio_processors/juce_audio_processors.h>
+#include <juce_dsp/juce_dsp.h>
 
 class FilthyRichAudioProcessor : public juce::AudioProcessor {
 public:
   static constexpr int scopeSize = 512;
+  static constexpr int scopeBufferSize = scopeSize * 2;
 
   FilthyRichAudioProcessor();
   ~FilthyRichAudioProcessor() override = default;
@@ -40,32 +42,42 @@ public:
   float getOutputMeterRms() const noexcept { return outputMeterRms.load (std::memory_order_relaxed); }
   float getTubeGlow() const noexcept { return tubeGlowLevel.load (std::memory_order_relaxed); }
   float computeTransferSample (float x) const noexcept;
+  int getActiveOversamplingFactor() const noexcept;
 
 private:
+  float processNonlinearSample (float x, float drive, float bias, float shape, float tube, int ch) noexcept;
+  void updateOversamplingLatency (int modeIndex) noexcept;
+
   juce::SmoothedValue<float> inputGainSmoothed;
   juce::SmoothedValue<float> driveSmoothed;
   juce::SmoothedValue<float> mixSmoothed;
   juce::SmoothedValue<float> outputGainSmoothed;
   juce::SmoothedValue<float> biasSmoothed;
   juce::SmoothedValue<float> shapeSmoothed;
+  juce::SmoothedValue<float> tubeSmoothed;
+  juce::SmoothedValue<float> toneSmoothed;
+  juce::SmoothedValue<float> matchGainSmoothed;
+  juce::SmoothedValue<float> powerSmoothed;
 
   float dcPrevIn[2]  = { 0.0f, 0.0f };
   float dcPrevOut[2] = { 0.0f, 0.0f };
   float dcCoeff      = 0.995f;
-
-  juce::SmoothedValue<float> tubeSmoothed;
-  juce::SmoothedValue<float> toneSmoothed;
-
   float toneState[2] = { 0.0f, 0.0f };
   float currentSampleRate = 44100.0f;
 
-  juce::SmoothedValue<float> matchGainSmoothed;
   float inEnv    = 0.0f;
   float outEnv   = 0.0f;
   float envCoeff = 0.999f;
 
-  std::array<float, scopeSize> dryScopeBuffer {};
-  std::array<float, scopeSize> wetScopeBuffer {};
+  juce::dsp::Oversampling<float> oversampler2x { 2, 1, juce::dsp::Oversampling<float>::filterHalfBandPolyphaseIIR, true };
+  juce::dsp::Oversampling<float> oversampler4x { 2, 2, juce::dsp::Oversampling<float>::filterHalfBandPolyphaseIIR, true };
+  int lastOversamplingMode = 1;
+
+  juce::AudioBuffer<float> dryInputBuffer;
+  juce::AudioBuffer<float> dryPreBypassBuffer;
+
+  std::array<float, scopeBufferSize> dryScopeBuffer {};
+  std::array<float, scopeBufferSize> wetScopeBuffer {};
   std::atomic<int> scopeWritePos { 0 };
   std::atomic<float> inputMeterRms { 0.0f };
   std::atomic<float> outputMeterRms { 0.0f };

@@ -126,6 +126,29 @@ void FilthyRichLookAndFeel::drawToggleButton (juce::Graphics& g,
     const auto bounds = button.getLocalBounds().toFloat();
     const bool on = button.getToggleState();
 
+    if (button.getComponentID() == "power")
+    {
+        const float lampX = bounds.getX() + 6.0f;
+        const float lampY = bounds.getCentreY() - 5.0f;
+        if (on)
+        {
+            juce::ColourGradient glow (Palette::amberHot.withAlpha (0.85f), lampX + 5.0f, lampY + 5.0f,
+                                       Palette::amberHot.withAlpha (0.0f), lampX + 5.0f, lampY - 8.0f, true);
+            g.setGradientFill (glow);
+            g.fillEllipse (lampX - 7.0f, lampY - 7.0f, 24.0f, 24.0f);
+        }
+        g.setColour (on ? Palette::amberBright : juce::Colour (0xff2b2723));
+        g.fillEllipse (lampX, lampY, 10.0f, 10.0f);
+        g.setColour (on ? Palette::amberHot : (isHighlighted ? Palette::creamDim : Palette::bayBorder));
+        g.drawEllipse (lampX, lampY, 10.0f, 10.0f, 1.0f);
+
+        g.setColour (on ? Palette::cream : Palette::creamMuted);
+        g.setFont (juce::FontOptions ("Avenir Next", 10.0f, juce::Font::bold));
+        g.drawText ("POWER", juce::Rectangle<float> (lampX + 16.0f, bounds.getY(), bounds.getWidth() - 22.0f, bounds.getHeight()),
+                    juce::Justification::centredLeft, false);
+        return;
+    }
+
     const float lampX = bounds.getX() + 6.0f;
     const float lampY = bounds.getCentreY() - 4.0f;
     const float lampSize = 8.0f;
@@ -162,25 +185,29 @@ FilthyRichAudioProcessorEditor::FilthyRichAudioProcessorEditor (FilthyRichAudioP
 {
     setLookAndFeel (&lookAndFeel);
 
-    auto setupKnob = [this] (juce::Slider& slider, const juce::String& role)
+    auto setupKnob = [this] (juce::Slider& slider, const juce::String& role, double defaultVal)
     {
         slider.setSliderStyle (juce::Slider::RotaryHorizontalVerticalDrag);
         slider.setTextBoxStyle (juce::Slider::NoTextBox, false, 0, 0);
         slider.setComponentID (role);
         slider.setPopupDisplayEnabled (false, false, this);
+        slider.setDoubleClickReturnValue (true, defaultVal);
         addAndMakeVisible (slider);
     };
 
-    setupKnob (inputSlider,  "trim");
-    setupKnob (outputSlider, "trim");
-    setupKnob (driveSlider,  "hero");
-    setupKnob (shapeSlider,  "core");
-    setupKnob (biasSlider,   "core");
-    setupKnob (tubeSlider,   "core");
-    setupKnob (toneSlider,   "core");
-    setupKnob (mixSlider,    "core");
+    setupKnob (inputSlider,  "trim", 0.0);
+    setupKnob (outputSlider, "trim", 0.0);
+    setupKnob (driveSlider,  "hero", 4.0);
+    setupKnob (shapeSlider,  "core", 0.0);
+    setupKnob (biasSlider,   "core", 0.0);
+    setupKnob (tubeSlider,   "core", 0.0);
+    setupKnob (toneSlider,   "core", 1.0);
+    setupKnob (mixSlider,    "core", 1.0);
 
     addAndMakeVisible (gainMatchButton);
+
+    powerButton.setComponentID ("power");
+    addAndMakeVisible (powerButton);
 
     auto styleTabButton = [this] (juce::TextButton& btn, int groupId)
     {
@@ -211,6 +238,37 @@ FilthyRichAudioProcessorEditor::FilthyRichAudioProcessorEditor (FilthyRichAudioP
     presetFoldButton.onClick   = [this] { applyPreset (2); };
     presetCleanButton.onClick  = [this] { applyPreset (3); };
 
+    styleTabButton (os1xButton, 301);
+    styleTabButton (os2xButton, 301);
+    styleTabButton (os4xButton, 301);
+
+    auto setOsMode = [this] (int modeIndex)
+    {
+        if (auto* param = audioProcessor.apvts.getParameter ("oversampling"))
+            param->setValueNotifyingHost (param->convertTo0to1 (static_cast<float> (modeIndex)));
+    };
+
+    os1xButton.onClick = [setOsMode] { setOsMode (0); };
+    os2xButton.onClick = [setOsMode] { setOsMode (1); };
+    os4xButton.onClick = [setOsMode] { setOsMode (2); };
+
+    const int currentOs = static_cast<int> (std::round (audioProcessor.apvts.getRawParameterValue ("oversampling")->load()));
+    os1xButton.setToggleState (currentOs == 0, juce::dontSendNotification);
+    os2xButton.setToggleState (currentOs == 1, juce::dontSendNotification);
+    os4xButton.setToggleState (currentOs == 2, juce::dontSendNotification);
+
+    zoomButton.setColour (juce::TextButton::buttonColourId, juce::Colour (0xff141210));
+    zoomButton.setColour (juce::TextButton::textColourOffId, Palette::creamDim);
+    zoomButton.onClick = [this]
+    {
+        static constexpr std::array<float, 3> scales { 0.8f, 1.0f, 1.2f };
+        static constexpr std::array<const char*, 3> labels { "80%", "100%", "120%" };
+        zoomIndex = (zoomIndex + 1) % 3;
+        zoomButton.setButtonText (labels[static_cast<size_t> (zoomIndex)]);
+        setScaleFactor (scales[static_cast<size_t> (zoomIndex)]);
+    };
+    addAndMakeVisible (zoomButton);
+
     inputAttachment     = std::make_unique<SliderAttachment> (audioProcessor.apvts, "input",     inputSlider);
     outputAttachment    = std::make_unique<SliderAttachment> (audioProcessor.apvts, "output",    outputSlider);
     driveAttachment     = std::make_unique<SliderAttachment> (audioProcessor.apvts, "drive",     driveSlider);
@@ -220,6 +278,7 @@ FilthyRichAudioProcessorEditor::FilthyRichAudioProcessorEditor (FilthyRichAudioP
     toneAttachment      = std::make_unique<SliderAttachment> (audioProcessor.apvts, "tone",      toneSlider);
     mixAttachment       = std::make_unique<SliderAttachment> (audioProcessor.apvts, "mix",       mixSlider);
     gainMatchAttachment = std::make_unique<ButtonAttachment> (audioProcessor.apvts, "gainMatch", gainMatchButton);
+    powerAttachment     = std::make_unique<ButtonAttachment> (audioProcessor.apvts, "power",     powerButton);
 
     setSize (1100, 680);
     startTimerHz (60);
@@ -310,6 +369,11 @@ void FilthyRichAudioProcessorEditor::timerCallback()
 
     inputDbDisplay  = juce::Decibels::gainToDecibels (inRms, -60.0f);
     outputDbDisplay = juce::Decibels::gainToDecibels (outRms, -60.0f);
+
+    const int currentOs = static_cast<int> (std::round (audioProcessor.apvts.getRawParameterValue ("oversampling")->load()));
+    os1xButton.setToggleState (currentOs == 0, juce::dontSendNotification);
+    os2xButton.setToggleState (currentOs == 1, juce::dontSendNotification);
+    os4xButton.setToggleState (currentOs == 2, juce::dontSendNotification);
 
     repaint();
 }
@@ -800,19 +864,6 @@ void FilthyRichAudioProcessorEditor::paint (juce::Graphics& g)
                 juce::Rectangle<float> (brandPlaque.getRight() + 32.0f, 28.0f, 320.0f, 20.0f),
                 juce::Justification::centredLeft, false);
 
-    const auto powerLedX = chassisBounds.getRight() - 96.0f;
-    const auto powerLedY = 33.0f;
-    juce::ColourGradient pGlow (Palette::amberHot.withAlpha (powerOn ? 0.8f : 0.1f), powerLedX + 5.0f, powerLedY + 5.0f,
-                                Palette::amberHot.withAlpha (0.0f), powerLedX + 5.0f, powerLedY - 8.0f, true);
-    g.setGradientFill (pGlow);
-    g.fillEllipse (powerLedX - 7.0f, powerLedY - 7.0f, 24.0f, 24.0f);
-    g.setColour (powerOn ? Palette::amberBright : juce::Colour (0xff2b2723));
-    g.fillEllipse (powerLedX, powerLedY, 10.0f, 10.0f);
-    g.setColour (Palette::creamDim);
-    g.setFont (juce::FontOptions ("Avenir Next", 10.0f, juce::Font::bold));
-    g.drawText ("POWER", juce::Rectangle<float> (powerLedX + 16.0f, 30.0f, 52.0f, 16.0f),
-                juce::Justification::centredLeft, false);
-
     g.setColour (Palette::bayBorder);
     g.drawHorizontalLine (72, chassisBounds.getX() + 26.0f, chassisBounds.getRight() - 26.0f);
 
@@ -834,12 +885,12 @@ void FilthyRichAudioProcessorEditor::paint (juce::Graphics& g)
 
     g.setColour (Palette::creamMuted.withAlpha (0.8f));
     g.setFont (juce::FontOptions ("Menlo", 9.0f, juce::Font::plain));
-    g.drawText ("MODEL FR-01  |  ANALOG DISTORTION LAB  |  VST3  |  64-BIT INTERNAL",
-                juce::Rectangle<float> (chassisBounds.getX() + 30.0f, chassisBounds.getBottom() - 24.0f, 520.0f, 14.0f),
+    g.drawText ("MODEL FR-01  |  SHAPED AUDIO  |  VST3 / AU  |  OS",
+                juce::Rectangle<float> (chassisBounds.getX() + 30.0f, chassisBounds.getBottom() - 24.0f, 310.0f, 14.0f),
                 juce::Justification::centredLeft, false);
 
-    g.drawText ("DRAG KNOBS TO SHAPE WAVEFORM",
-                juce::Rectangle<float> (chassisBounds.getRight() - 280.0f, chassisBounds.getBottom() - 24.0f, 250.0f, 14.0f),
+    g.drawText ("DOUBLE-CLICK KNOBS TO RESET",
+                juce::Rectangle<float> (chassisBounds.getRight() - 310.0f, chassisBounds.getBottom() - 24.0f, 210.0f, 14.0f),
                 juce::Justification::centredRight, false);
 }
 
@@ -863,6 +914,13 @@ void FilthyRichAudioProcessorEditor::resized()
     presetFoldButton.setBounds   (static_cast<int> (presetRight - 148.0f), static_cast<int> (presetY), 80, static_cast<int> (presetH));
     presetTriodeButton.setBounds (static_cast<int> (presetRight - 262.0f), static_cast<int> (presetY), 110, static_cast<int> (presetH));
     presetTapeButton.setBounds   (static_cast<int> (presetRight - 352.0f), static_cast<int> (presetY), 86, static_cast<int> (presetH));
+    powerButton.setBounds        (static_cast<int> (chassisBounds.getRight() - 102.0f), 26, 76, 24);
+
+    const int footerBtnY = static_cast<int> (chassisBounds.getBottom() - 27.0f);
+    os1xButton.setBounds (static_cast<int> (chassisBounds.getX() + 332.0f), footerBtnY, 30, 18);
+    os2xButton.setBounds (static_cast<int> (chassisBounds.getX() + 365.0f), footerBtnY, 30, 18);
+    os4xButton.setBounds (static_cast<int> (chassisBounds.getX() + 398.0f), footerBtnY, 30, 18);
+    zoomButton.setBounds (static_cast<int> (chassisBounds.getRight() - 82.0f), footerBtnY, 52, 18);
 
     const float heroY = 92.0f;
     const float heroH = 248.0f;

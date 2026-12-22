@@ -61,6 +61,7 @@ private:
     juce::Slider mixSlider;
 
     juce::ToggleButton gainMatchButton;
+    juce::ToggleButton powerButton;
     juce::TextButton waveModeButton { "WAVE" };
     juce::TextButton curveModeButton { "CURVE" };
 
@@ -69,8 +70,14 @@ private:
     juce::TextButton presetFoldButton   { "WAVEFOLD" };
     juce::TextButton presetCleanButton  { "CLEAN" };
 
+    juce::TextButton os1xButton { "1X" };
+    juce::TextButton os2xButton { "2X" };
+    juce::TextButton os4xButton { "4X" };
+
+    juce::TextButton zoomButton { "100%" };
+    int zoomIndex = 1;
+
     bool showCurveMode = false;
-    bool powerOn = true;
     int activePreset = 0;
 
     using SliderAttachment = juce::AudioProcessorValueTreeState::SliderAttachment;
@@ -85,6 +92,7 @@ private:
     std::unique_ptr<SliderAttachment> toneAttachment;
     std::unique_ptr<SliderAttachment> mixAttachment;
     std::unique_ptr<ButtonAttachment> gainMatchAttachment;
+    std::unique_ptr<ButtonAttachment> powerAttachment;
 
     juce::Rectangle<float> leftWoodBounds;
     juce::Rectangle<float> rightWoodBounds;

@@ -128,6 +128,7 @@ namespace
         setParam (proc, "drive", 15.0f);
         setParam (proc, "mix", 0.0f);
         setParam (proc, "gainMatch", 0.0f);
+        setParam (proc, "oversampling", 0.0f);
         settle (proc, 44100.0, 512);
 
         juce::AudioBuffer<float> input (2, 512);
@@ -218,6 +219,8 @@ namespace
         setParam (writer, "mix", 0.55f);
         setParam (writer, "output", 3.2f);
         setParam (writer, "gainMatch", 1.0f);
+        setParam (writer, "power", 0.0f);
+        setParam (writer, "oversampling", 2.0f);
 
         juce::MemoryBlock state;
         writer.getStateInformation (state);
@@ -239,7 +242,9 @@ namespace
             && near ("tone", 0.41f)
             && near ("mix", 0.55f)
             && near ("output", 3.2f)
-            && reader.apvts.getRawParameterValue ("gainMatch")->load() > 0.5f,
+            && reader.apvts.getRawParameterValue ("gainMatch")->load() > 0.5f
+            && reader.apvts.getRawParameterValue ("power")->load() < 0.5f
+            && reader.getActiveOversamplingFactor() == 4,
             "State save/load round-trips all parameters");
     }
 
@@ -284,6 +289,58 @@ namespace
         check (std::abs (softMid - hardMid) > 0.1f && std::abs (hardHot - foldHot) > 0.1f,
                "Shape / Fold produces distinct Soft, Hard, and Wavefold curves");
     }
+
+    void testOversamplingModes()
+    {
+        FilthyRichAudioProcessor proc;
+        proc.prepareToPlay (48000.0, 512);
+        juce::AudioBuffer<float> buffer (2, 512);
+        juce::MidiBuffer midi;
+
+        setParam (proc, "drive", 12.0f);
+        setParam (proc, "shape", 1.0f);
+
+        setParam (proc, "oversampling", 0.0f);
+        fillSine (buffer, 48000.0, 440.0f, 0.5f);
+        proc.processBlock (buffer, midi);
+        const bool ok1x = allFinite (buffer) && proc.getLatencySamples() == 0;
+
+        setParam (proc, "oversampling", 1.0f);
+        fillSine (buffer, 48000.0, 440.0f, 0.5f);
+        proc.processBlock (buffer, midi);
+        const bool ok2x = allFinite (buffer) && proc.getLatencySamples() > 0;
+
+        setParam (proc, "oversampling", 2.0f);
+        fillSine (buffer, 48000.0, 440.0f, 0.5f);
+        proc.processBlock (buffer, midi);
+        const bool ok4x = allFinite (buffer) && proc.getLatencySamples() > 0;
+
+        check (ok1x && ok2x && ok4x, "Oversampling 1x/2x/4x runs cleanly and reports latency");
+    }
+
+    void testPowerBypass()
+    {
+        FilthyRichAudioProcessor proc;
+        proc.prepareToPlay (44100.0, 512);
+        setParam (proc, "input", 12.0f);
+        setParam (proc, "output", 12.0f);
+        setParam (proc, "drive", 20.0f);
+        setParam (proc, "power", 0.0f);
+        settle (proc, 44100.0, 512);
+
+        juce::AudioBuffer<float> input (2, 512);
+        fillSine (input, 44100.0, 220.0f, 0.5f);
+        juce::AudioBuffer<float> processed (input);
+        juce::MidiBuffer midi;
+        proc.processBlock (processed, midi);
+
+        float maxDiff = 0.0f;
+        for (int ch = 0; ch < 2; ++ch)
+            for (int s = 0; s < 512; ++s)
+                maxDiff = juce::jmax (maxDiff, std::abs (processed.getSample (ch, s) - input.getSample (ch, s)));
+
+        check (maxDiff < 1e-4f, "Power bypass passes dry input untouched");
+    }
 }
 
 int main()
@@ -297,6 +354,8 @@ int main()
     testStateRoundTrip();
     testVariableBufferSizes();
     testTransferCurveDistinctModes();
+    testOversamplingModes();
+    testPowerBypass();
 
     std::cout << "\nFinished with " << failures << " failure(s).\n";
     return failures == 0 ? 0 : 1;
